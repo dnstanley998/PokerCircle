@@ -1,0 +1,20 @@
+{
+  "name": "poker-lan",
+  "version": "1.0.0",
+  "description": "LAN Poker Game",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "jest"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "livekit-server-sdk": "^2.15.3",
+    "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^30.4.1",
+    "socket.io-client": "^4.7.5"
+  }
+}

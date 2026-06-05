@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>PokerCircle</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="game-container">
+  <!-- Home Screen -->
+  <section id="homeScreen" class="screen home-screen">
+    <div class="lobby-card">
+      <div class="royal-hero" aria-hidden="true">
+        <div class="royal-crest">POKERCIRCLE</div>
+        <div class="card-fan">
+          <span class="fan-card">A&#9824;</span>
+          <span class="fan-card">K&#9829;</span>
+          <span class="fan-card">Q&#9830;</span>
+        </div>
+        <div class="chip-stack">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+      <p class="lobby-kicker">PokerCircle</p>
+      <h1 class="lobby-title">Welcome to PokerCircle</h1>
+      <p class="lobby-subtitle">Where Friends Meet, Play, and Bluff.</p>
+      <p class="lobby-lead-copy">Your private space to create tables, invite friends, and enjoy real-time poker-anytime, anywhere.</p>
+
+      <div class="home-actions">
+        <input id="playerName" class="premium-input" placeholder="Your name" maxlength="15">
+        <button class="home-btn create-btn" onclick="createGame()">&#x1F0A0; Create Table</button>
+        <p class="home-action-copy">Start a new game in seconds and control the rules.</p>
+        <div class="join-row">
+          <input id="joinCodeInput" class="premium-input code-input" placeholder="Game code" maxlength="6" oninput="this.value=this.value.toUpperCase()">
+          <button class="home-btn join-btn" onclick="joinGame()">Join Table</button>
+        </div>
+        <p class="home-action-copy">Enter a code and jump straight into the action.</p>
+        <p class="home-support-copy">Whether it's a casual night or a competitive showdown, PokerCircle brings everyone to the table-no matter where they are.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lobby Screen -->
+  <section id="lobbyScreen" class="screen lobby-screen hidden">
+    <div class="lobby-card">
+      <div class="lounge-panels" aria-hidden="true">
+        <div class="lounge-panel lounge-panel-a">
+          <span>High Stakes Poker</span>
+        </div>
+        <div class="lounge-panel lounge-panel-b">
+          <span>Private Table Access</span>
+        </div>
+      </div>
+      <p class="lobby-kicker">PokerCircle</p>
+      <h1 class="lobby-title">Table Ready</h1>
+      <p class="lobby-subtitle">The cards are waiting. Invite your friends and get ready to deal.</p>
+      <p class="lobby-lead-copy">Share your table code and bring your circle together.</p>
+      <p class="lobby-note">Good games start with great company.</p>
+
+      <div class="game-code-banner">
+        Game Code: <strong id="gameCodeDisplay">------</strong>
+        <button class="copy-btn" onclick="copyCode()">Copy</button>
+      </div>
+
+      <div class="setup-controls">
+        <input id="sb" placeholder="SB" type="number" min="1" max="1000">
+        <input id="bb" placeholder="BB" type="number" min="1" max="1000">
+        <input id="actionTimer" placeholder="Action Timer (seconds)" type="number" min="10" max="120" value="45">
+        <input id="defaultBuyIn" placeholder="Default Buy-In" type="number" min="1" value="1000">
+        <label class="table-option"><input id="allowRebuy" type="checkbox" checked> Allow Rebuy</label>
+        <input id="handLimit" placeholder="Hand Limit" type="number" min="1">
+        <input id="timeLimit" placeholder="Time Limit (min)" type="number" min="1">
+        <label class="table-option"><input id="enableTableVoice" type="checkbox" onchange="onLobbyTablePolicyChange()"> Voice</label>
+        <label class="table-option"><input id="enableTableChat" type="checkbox" checked onchange="onLobbyTablePolicyChange()"> Chat</label>
+        <label class="table-option"><input id="allowAnyPlayerStart" type="checkbox" onchange="onAllowAnyPlayerStartToggle(this.checked)"> Any Player Can Start</label>
+        <button id="startBtn" onclick="start()">Start Game</button>
+        <button class="leave-btn" onclick="leaveGame()">Leave Game</button>
+      </div>
+
+      <div class="lobby-status-row">
+        <span id="lobbyCount" class="lobby-count">Players: 0</span>
+        <span class="lobby-note">Minimum 2 players to start</span>
+        <span id="voicePolicyBadgeLobby" class="voice-policy-badge off">Voice Off</span>
+      </div>
+
+      <div id="lobbyPlayers" class="lobby-players"></div>
+    </div>
+  </section>
+
+  <section id="tableScreen" class="screen table-screen hidden">
+    <div id="pauseOverlay" class="pause-overlay hidden"></div>
+    <div id="pauseBanner" class="pause-banner hidden">Game paused.</div>
+    <button id="rulesToggleBtn" class="rules-toggle-btn" onclick="openRulesPanel()" aria-label="Open poker rules">?</button>
+    <button id="leaveGameBtn" class="panel-icon-btn leave-game-btn hidden" type="button" onclick="leaveGame()" aria-label="Leave game" title="Leave game">🚪</button>
+
+    <div id="rulesOverlay" class="rules-overlay hidden" onclick="closeRulesPanel()">
+      <div class="rules-modal" onclick="event.stopPropagation()">
+        <h2>Poker Rules Guide</h2>
+        <p class="rules-lead">Tap anywhere outside this panel to get back to the table.</p>
+
+        <h3>Showdown Order</h3>
+        <p>
+          When there are no aggressors (everyone checks on the final betting round), cards are revealed in
+          standard clockwise order starting with the active player seated immediately left of the dealer button.
+        </p>
+
+        <h3>Showdown Etiquette</h3>
+        <ul>
+          <li><strong>Clockwise order:</strong> first player left of the button shows first or may muck face down.</li>
+          <li><strong>Mucking option:</strong> after a winning hand is shown, remaining players may muck without showing.</li>
+          <li><strong>Show one, show all:</strong> any dealt-in player may ask to see a called hand.</li>
+          <li><strong>Cards speak:</strong> exposed cards determine the hand automatically, not verbal declarations.</li>
+        </ul>
+
+        <h3>Betting Basics</h3>
+        <ul>
+          <li>Actions include fold, check, call, raise, and all-in.</li>
+          <li>A raise must be at least the current minimum raise unless it is an all-in for less.</li>
+          <li>If action reaches showdown, the best five-card hand wins.</li>
+        </ul>
+      </div>
+    </div>
+
+    <aside id="activityPanel" class="activity-panel hidden" aria-label="Activity log">
+      <div class="activity-header">
+        <div class="activity-heading">
+          <div class="activity-title">Activity Log</div>
+          <div class="activity-subtitle">Last 8 actions</div>
+        </div>
+        <button id="activityCloseBtn" class="activity-close-btn" type="button" onclick="hideActivityPanel()" aria-label="Hide activity log">✕</button>
+      </div>
+      <div id="activityEntries" class="activity-entries"></div>
+    </aside>
+
+    <div class="table">
+
+      <div id="players" class="players-zone"></div>
+
+      <div class="table-center">
+        <div id="community" class="community-cards"></div>
+        <div id="pot" class="pot-display">Pot: 0</div>
+        <div id="tableSummary" class="table-summary hidden"></div>
+      </div>
+
+    </div>
+
+    <div class="player-hand">
+      <div class="hand-shell">
+        <div class="hand-toolbar">
+          <button id="revealHandBtn" type="button" class="showdown-reveal-btn hidden" onclick="revealMyHand()">Reveal Cards</button>
+        </div>
+        <div id="handMeta" class="hand-meta"></div>
+        <div id="hand" class="cards"></div>
+        <div id="peekHint" class="peek-hint hidden">Hold to peek</div>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div id="raisePanel" class="raise-panel hidden">
+        <div class="raise-header">
+          <span class="raise-title">Raise</span>
+          <span id="raiseHint" class="raise-hint">Min 0</span>
+        </div>
+        <div class="raise-controls">
+          <input id="raiseAmount" type="number" min="1" step="1" value="10" inputmode="numeric" oninput="handleRaiseAmountInput()">
+          <button type="button" class="raise-quick-btn" onclick="setRaisePreset('min')">Min</button>
+          <button type="button" class="raise-quick-btn" onclick="setRaisePreset('half')">1/2 Pot</button>
+          <button type="button" class="raise-quick-btn" onclick="setRaisePreset('pot')">Pot</button>
+          <button type="button" class="raise-quick-btn allin" onclick="allIn()">All In</button>
+          <button id="submitRaiseBtn" class="action-btn raise" onclick="submitRaise()">Place Raise</button>
+        </div>
+      </div>
+
+      <div class="action-controls">
+        <span id="countdownTimer" class="countdown-timer"></span>
+        <button id="foldBtn" class="action-btn fold" onclick="act('fold')">Fold</button>
+        <button id="checkBtn" class="action-btn check" onclick="act('check')">Check</button>
+        <button id="callBtn" class="action-btn call" onclick="act('call')">Call</button>
+        <button id="raiseBtn" class="action-btn raise" onclick="toggleRaisePanel()">Raise</button>
+      </div>
+    </div>
+
+    <button id="adminControls" class="panel-icon-btn admin-panel-toggle-btn hidden" onclick="openAdminPanel()" aria-label="Open admin panel" title="Admin panel">👑
+      <span id="adminPendingBadge" class="admin-pending-badge hidden" title="Pending join requests">0</span>
+    </button>
+  </section>
+
+  <button id="commSettingsBtn" class="comm-settings-btn hidden" onclick="openCommSettings()" aria-label="Open communication settings" title="Open communication settings">⚙</button>
+  <button id="pushToTalkBtn" class="panel-icon-btn hidden" type="button" aria-label="Push to Talk" aria-pressed="false" title="Push to Talk">🎙</button>
+  <button id="tableSummaryToggleBtn" class="panel-icon-btn hidden" onclick="toggleTableSummary()" aria-label="Toggle table summary" title="Show table summary">📊</button>
+  <button id="chatPanelToggleBtn" class="panel-icon-btn hidden" onclick="toggleChatPanelVisibility()" aria-label="Toggle chat panel" title="Show or hide chat panel">💬<span id="chatUnreadBadge" class="chat-unread-badge hidden">0</span></button>
+  <button id="activityPanelToggleBtn" class="panel-icon-btn hidden" onclick="toggleActivityPanelVisibility()" aria-label="Toggle activity panel" title="Show or hide activity panel">📋</button>
+  <button id="reactionPanelToggleBtn" class="panel-icon-btn hidden" onclick="toggleReactionPanel()" aria-label="Toggle quick reactions" title="Show quick reactions">🎬</button>
+
+  <aside id="reactionPickerPanel" class="reaction-picker-panel hidden" aria-label="Quick poker reactions">
+    <div class="reaction-picker-title">Quick Reactions</div>
+    <div id="reactionPickerGrid" class="reaction-picker-grid"></div>
+  </aside>
+
+  <div id="commSettingsOverlay" class="comm-settings-overlay hidden" onclick="closeCommSettings()">
+    <div class="comm-settings-modal" onclick="event.stopPropagation()">
+      <div class="comm-settings-header">
+        <h2>Communication Settings</h2>
+        <button type="button" class="comm-close-btn" onclick="closeCommSettings()">Close</button>
+      </div>
+
+      <div class="comm-settings-grid">
+        <label class="comm-option-row">
+          <span>Enable Voice</span>
+          <input id="myVoiceEnabled" type="checkbox" onchange="onMyVoiceToggle(this.checked)">
+        </label>
+        <label class="comm-option-row">
+          <span>Push-to-Talk Key</span>
+          <select id="pushToTalkKeySelect" onchange="onPushToTalkKeyChange(this.value)">
+            <option value="Space">Space</option>
+            <option value="KeyV">V</option>
+          </select>
+        </label>
+        <label class="comm-option-row">
+          <span>Enable Sound</span>
+          <input id="mySoundEnabled" type="checkbox" onchange="onMySoundToggle(this.checked)">
+        </label>
+        <label class="comm-option-row">
+          <span>Enable Chat</span>
+          <input id="myChatEnabled" type="checkbox" onchange="onMyChatToggle(this.checked)">
+        </label>
+        <label class="comm-option-row">
+          <span>Action Sounds</span>
+          <input id="actionSoundsEnabled" type="checkbox" onchange="onActionSoundsToggle(this.checked)">
+        </label>
+        <label class="comm-option-row">
+          <span>Show chips breakdown (your view only)</span>
+          <input id="showChipsBreakdown" type="checkbox" onchange="onShowChipsBreakdownToggle(this.checked)">
+        </label>
+        <label class="comm-option-row">
+          <span>Always Show My Cards</span>
+          <input id="alwaysShowMyCards" type="checkbox" onchange="onAlwaysShowMyCardsToggle(this.checked)">
+        </label>
+
+        <div class="comm-field comm-card-size-field">
+          <span>Card Size (Only You)</span>
+          <div class="card-size-controls settings-card-size-controls">
+            <button type="button" class="card-size-btn" onclick="adjustCardScale(-0.1)">-</button>
+            <span id="cardScaleValue" class="card-scale-value">100%</span>
+            <button type="button" class="card-size-btn" onclick="adjustCardScale(0.1)">+</button>
+          </div>
+        </div>
+
+        <label class="comm-field">
+          <span>Card Pack Style</span>
+          <select id="cardPackStyle" onchange="onCardPackStyleChange(this.value)">
+            <option value="classic">Classic Pips</option>
+            <option value="minimal">Large Symbol</option>
+          </select>
+        </label>
+
+        <label class="comm-field">
+          <span>Card Pack Theme</span>
+          <select id="cardPackTheme" onchange="onCardPackThemeChange(this.value)">
+            <option value="standard">Standard</option>
+            <option value="dark">Dark</option>
+            <option value="vintage">Vintage</option>
+          </select>
+        </label>
+
+        <label class="comm-field">
+          <span>Microphone</span>
+          <select id="micSelect" onchange="onMicDeviceChange(this.value)"></select>
+        </label>
+
+        <label class="comm-field">
+          <span>Speaker</span>
+          <select id="speakerSelect" onchange="onSpeakerDeviceChange(this.value)"></select>
+        </label>
+      </div>
+
+      <p id="commPolicyNote" class="comm-policy-note"></p>
+    </div>
+  </div>
+
+  <div id="adminPanelOverlay" class="admin-panel-overlay hidden" onclick="closeAdminPanel()">
+    <div class="admin-panel-modal" onclick="event.stopPropagation()">
+      <div class="admin-panel-header">
+        <h2>Admin Economy Controls</h2>
+        <button type="button" class="comm-close-btn" onclick="closeAdminPanel()">Close</button>
+      </div>
+      <div class="admin-panel-body">
+        <section class="admin-section">
+          <h3>Buy-in Rules</h3>
+          <label class="admin-option-row">
+            <span>Default Buy-In</span>
+            <input id="adminDefaultBuyIn" type="number" min="1" step="1" inputmode="numeric">
+          </label>
+          <label class="admin-option-row admin-checkbox-row">
+            <span>Allow Rebuy</span>
+            <input id="adminAllowRebuy" type="checkbox">
+          </label>
+          <label class="admin-option-row">
+            <span>Hand Limit</span>
+            <input id="adminHandLimit" type="number" min="1" step="1" inputmode="numeric" placeholder="None">
+          </label>
+          <label class="admin-option-row">
+            <span>Time Limit (min)</span>
+            <input id="adminTimeLimit" type="number" min="1" step="1" inputmode="numeric" placeholder="None">
+          </label>
+          <label class="admin-option-row">
+            <span>Auto-end delay (min)</span>
+            <input id="adminAutoEndMinutes" type="number" min="1" step="1" inputmode="numeric" value="1">
+          </label>
+          <button class="admin-btn" onclick="saveBuyInRules()">Save Rules</button>
+        </section>
+
+        <section class="admin-section">
+          <h3>Add Chips</h3>
+          <label class="admin-option-row">
+            <span>Player</span>
+            <select id="adminTargetPlayer"></select>
+          </label>
+          <label class="admin-option-row">
+            <span>Amount</span>
+            <input id="adminTopUpAmount" type="number" min="1" step="1" inputmode="numeric">
+          </label>
+          <label class="admin-option-row">
+            <span>Reason</span>
+            <input id="adminTopUpReason" type="text" maxlength="80" placeholder="Optional">
+          </label>
+          <button class="admin-btn" onclick="submitAdminAddChips()">Add Chips</button>
+        </section>
+
+        <section class="admin-section">
+          <h3>Pending Join Requests</h3>
+          <div id="adminPendingRequests" class="admin-pending-requests">No requests.</div>
+        </section>
+
+        <section class="admin-section admin-panel-actions">
+          <button class="admin-btn" onclick="endGamePrompt()">End Game</button>
+          <button class="admin-btn" onclick="resumeGameRequest()">Resume Game</button>
+          <p class="admin-panel-note">Any chip additions are logged and broadcast to the table.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <aside id="chatPanel" class="chat-panel hidden" aria-label="Live chat">
+    <div class="chat-header">
+      <div class="chat-heading">
+        <div class="chat-title">Live Chat</div>
+        <div id="chatRoomLabel" class="chat-room-label">Room chat</div>
+      </div>
+      <button id="chatCloseBtn" class="chat-close-btn" type="button" onclick="hideChatPanel()" aria-label="Hide chat">✕</button>
+    </div>
+    <div id="chatMessages" class="chat-messages" aria-live="polite" aria-relevant="additions"></div>
+    <div class="chat-compose">
+      <div class="emoji-picker-wrap">
+        <button id="emojiToggleBtn" class="emoji-toggle-btn" type="button" onclick="toggleEmojiPicker()" aria-label="Open emoji picker" aria-haspopup="true" aria-expanded="false">☺</button>
+        <div id="emojiPicker" class="emoji-picker hidden" role="listbox" aria-label="Emoji picker"></div>
+      </div>
+      <input id="chatInput" class="chat-input" type="text" maxlength="160" placeholder="Message everyone..." onkeydown="handleChatKeyDown(event)">
+      <button id="chatSendBtn" class="chat-send-btn" type="button" onclick="sendChatMessage()">Send</button>
+    </div>
+  </aside>
+
+  <div class="brand-credit" aria-label="Brand credit">Powered by StanLabs</div>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="client.js"></script>
+
+</body>
+</html>
